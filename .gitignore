@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# Compiled kernels and binaries
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Profiling data
+*.perf
+perf.data
+perf.data.old
+*.perfstat
+
+# Results and logs
+results/
+logs/
+*.log
+output/
+
+# Configuration with secrets
+config/llm_config.yaml
+config/.env
+.env
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+.cache/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+{
+  "task_id": "gemv_float_001",
+  "kernel_type": "GEMV",
+  "description": "Single-precision matrix-vector multiplication y = A * x",
+  "reference_implementation": "#include <stddef.h>\n\nvoid kernel_gemv(float* A, float* x, float* y, int M, int N) {\n    // Zero initialize output vector\n    for (int i = 0; i < M; i++) {\n        y[i] = 0.0f;\n    }\n    \n    // Matrix-vector multiplication\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) {\n            y[i] += A[i * N + j] * x[j];\n        }\n    }\n}\n",
+
+  "interface": {
+    "function_name": "kernel_gemv",
+    "parameters": [
+      {"name": "A", "type": "float*", "shape": ["M", "N"], "layout": "row_major"},
+      {"name": "x", "type": "float*", "shape": ["N"]},
+      {"name": "y", "type": "float*", "shape": ["M"]},
+      {"name": "M", "type": "int"},
+      {"name": "N", "type": "int"}
+    ],
+    "return_type": "void"
+  },
+
+  "constraints": {
+    "data_types": ["float"],
+    "target_arch": "x86-64",
+    "simd_extensions": ["AVX2", "AVX-512"],
+    "threading": "single_threaded",
+    "external_libraries": "none",
+    "correctness_tolerance": 1e-5
+  },
+
+  "test_cases": [
+    {"M": 1024, "N": 1024},
+    {"M": 2048, "N": 2048},
+    {"M": 4096, "N": 4096},
+    {"M": 8192, "N": 8192}
+  ]
+}

@@ -1,0 +1,107 @@
+# CPUForge Profiling Events Configuration
+# Defines hardware counters to collect during performance profiling
+
+# Event groups for multi-pass profiling
+# perf has limits on simultaneous events (typically 4-8)
+event_groups:
+  core_execution:
+    - cycles
+    - instructions
+    - cpu-cycles
+
+  memory_hierarchy:
+    - L1-dcache-loads
+    - L1-dcache-load-misses
+    - L1-dcache-stores
+    - LLC-loads
+    - LLC-load-misses
+    - LLC-stores
+    - LLC-store-misses
+
+  simd_utilization:
+    - fp_arith_inst_retired.scalar_single
+    - fp_arith_inst_retired.scalar_double
+    - fp_arith_inst_retired.128b_packed_single
+    - fp_arith_inst_retired.128b_packed_double
+    - fp_arith_inst_retired.256b_packed_single
+    - fp_arith_inst_retired.256b_packed_double
+    - fp_arith_inst_retired.512b_packed_single
+    - fp_arith_inst_retired.512b_packed_double
+
+  branches:
+    - branches
+    - branch-misses
+    - stalled-cycles-frontend
+    - stalled-cycles-backend
+
+  tlb:
+    - dTLB-loads
+    - dTLB-load-misses
+    - dTLB-stores
+    - dTLB-store-misses
+    - iTLB-loads
+    - iTLB-load-misses
+
+# Predefined critical metrics (literature-based)
+# These are the most correlated with CPU kernel performance
+critical_metrics:
+  # Core execution
+  - cycles
+  - instructions
+  - ipc  # Derived: instructions / cycles
+
+  # Memory hierarchy
+  - L1-dcache-load-misses
+  - LLC-load-misses
+  - l1_hit_rate  # Derived
+  - l3_hit_rate  # Derived
+
+  # SIMD
+  - fp_arith_inst_retired.256b_packed_single
+  - fp_arith_inst_retired.512b_packed_single
+  - simd_utilization  # Derived: vector_ops / total_ops
+
+  # Pipeline
+  - stalled-cycles-backend
+  - stalled-cycles-frontend
+  - backend_bound  # Derived: backend_stalls / cycles
+  - frontend_bound  # Derived: frontend_stalls / cycles
+
+  # Branches
+  - branch-misses
+  - branch_miss_rate  # Derived: branch-misses / branches
+
+  # TLB
+  - dTLB-load-misses
+  - dtlb_miss_rate  # Derived
+
+  # Bandwidth
+  - effective_bandwidth_gb_s  # Derived
+  - arithmetic_intensity  # Derived: flops / bytes_accessed
+
+# Metric selection configuration
+metric_selection:
+  # For offline correlation analysis (future Phase 6)
+  offline_sample_size: 30
+  correlation_threshold: 0.6
+  consistency_threshold: 0.15
+
+  # For online optimization
+  max_critical_metrics: 24
+  focused_metrics_per_round: 4
+
+# Derived metrics computation formulas
+# (Documentation only - actual computation in metric_analyzer.py)
+derived_metrics:
+  ipc: "instructions / cycles"
+  l1_hit_rate: "1 - (l1_misses / l1_accesses)"
+  l2_hit_rate: "1 - (l2_misses / l2_accesses)"
+  l3_hit_rate: "1 - (l3_misses / l3_accesses)"
+  branch_miss_rate: "branch_misses / branches"
+  simd_utilization: "vector_ops / (vector_ops + scalar_ops)"
+  memory_boundedness: "memory_stalls / total_cycles"
+  frontend_bound: "frontend_stalls / total_cycles"
+  backend_bound: "backend_stalls / total_cycles"
+  dtlb_miss_rate: "dtlb_misses / dtlb_accesses"
+  effective_bandwidth_gb_s: "(bytes_read + bytes_written) / time_seconds / 1e9"
+  arithmetic_intensity: "flops / bytes_accessed"

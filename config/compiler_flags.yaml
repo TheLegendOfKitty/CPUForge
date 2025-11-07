@@ -1,0 +1,66 @@
+# CPUForge Compiler Flags Configuration
+# Defines compilation strategies for different SIMD levels
+
+# Base optimization flags (always applied)
+base_flags:
+  - "-O3"              # Aggressive optimization
+  - "-ffast-math"      # Fast floating-point math
+  - "-fPIC"            # Position-independent code
+  - "-shared"          # Build shared library
+
+# SIMD-specific flags (tried in order of preference)
+simd_levels:
+  AVX-512:
+    - "-mavx512f"      # AVX-512 Foundation
+    - "-mavx512dq"     # AVX-512 Doubleword and Quadword
+
+  AVX2:
+    - "-mavx2"         # AVX2 instructions
+    - "-mfma"          # Fused multiply-add
+
+  AVX:
+    - "-mavx"          # AVX instructions
+
+  SSE4.2:
+    - "-msse4.2"       # SSE 4.2 instructions
+
+# Language standards
+standards:
+  c: "-std=c11"
+  cpp: "-std=c++17"
+
+# Additional optimization flags (optional, can be enabled)
+additional_flags:
+  aggressive:
+    - "-funroll-loops"      # Loop unrolling
+    - "-ftree-vectorize"    # Auto-vectorization
+    - "-fno-math-errno"     # Don't set errno in math functions
+    - "-ffinite-math-only"  # Assume finite math only
+
+  debug:
+    - "-g"                  # Debug symbols
+    - "-O0"                 # No optimization
+    - "-Wall"               # All warnings
+    - "-Wextra"             # Extra warnings
+
+  safe:
+    - "-O2"                 # Moderate optimization
+    - "-fno-fast-math"      # Safer floating-point
+    - "-Wall"               # Warnings
+
+# Preferred compiler order
+compiler_priority:
+  - "gcc"
+  - "clang"
+
+# Compiler-specific flags
+compiler_specific:
+  gcc:
+    version_min: "9.0"
+    extra_flags:
+      - "-march=native"     # Optimize for local CPU
+
+  clang:
+    version_min: "10.0"
+    extra_flags:
+      - "-march=native"     # Optimize for local CPU

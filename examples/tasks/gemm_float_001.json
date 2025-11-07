@@ -1,0 +1,35 @@
+{
+  "task_id": "gemm_float_001",
+  "kernel_type": "GEMM",
+  "description": "Single-precision matrix multiplication C = A * B",
+  "reference_implementation": "#include <stddef.h>\n\nvoid kernel_gemm(float* A, float* B, float* C, int M, int K, int N) {\n    // Zero initialize output\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) {\n            C[i * N + j] = 0.0f;\n        }\n    }\n    \n    // Triple loop matrix multiplication\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) {\n            for (int k = 0; k < K; k++) {\n                C[i * N + j] += A[i * K + k] * B[k * N + j];\n            }\n        }\n    }\n}\n",
+
+  "interface": {
+    "function_name": "kernel_gemm",
+    "parameters": [
+      {"name": "A", "type": "float*", "shape": ["M", "K"], "layout": "row_major"},
+      {"name": "B", "type": "float*", "shape": ["K", "N"], "layout": "row_major"},
+      {"name": "C", "type": "float*", "shape": ["M", "N"], "layout": "row_major"},
+      {"name": "M", "type": "int"},
+      {"name": "K", "type": "int"},
+      {"name": "N", "type": "int"}
+    ],
+    "return_type": "void"
+  },
+
+  "constraints": {
+    "data_types": ["float"],
+    "target_arch": "x86-64",
+    "simd_extensions": ["AVX2", "AVX-512"],
+    "threading": "single_threaded",
+    "external_libraries": "none",
+    "correctness_tolerance": 1e-5
+  },
+
+  "test_cases": [
+    {"M": 64, "K": 64, "N": 64},
+    {"M": 128, "K": 128, "N": 128},
+    {"M": 256, "K": 256, "N": 256},
+    {"M": 512, "K": 512, "N": 512}
+  ]
+}

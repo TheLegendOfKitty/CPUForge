@@ -1,0 +1,45 @@
+# CPUForge LLM Configuration
+# Copy this file to llm_config.yaml and fill in your API details
+
+# API Endpoint Configuration
+api_endpoint: "https://api.openai.com/v1"
+api_key: "your-api-key-here"  # Or set OPENAI_API_KEY environment variable
+
+# Model Selection
+models:
+  coder: "gpt-4-turbo"  # Model for code generation
+  judge: "gpt-4-turbo"  # Model for performance analysis
+
+# Coder Agent Configuration
+coder_config:
+  temperature: 0.2  # Lower for more deterministic code generation
+  max_tokens: 4096  # Enough for full kernel implementations
+  top_p: 0.95
+
+# Judge Agent Configuration
+judge_config:
+  temperature: 0.1  # Very low for consistent analysis
+  max_tokens: 2048  # Enough for detailed feedback
+  top_p: 0.9
+  response_format: "json_object"  # Force JSON output
+
+# Retry Strategy
+retry:
+  max_retries: 3
+  backoff_factor: 2.0
+  initial_delay: 1.0  # seconds
+  timeout: 60  # seconds per request
+
+# Cost Tracking
+cost_per_1k_tokens:
+  input: 0.01  # Adjust based on your model pricing
+  output: 0.03
+
+# Alternative: Local LLMs via Ollama
+# Uncomment and adjust for local deployment:
+#
+# api_endpoint: "http://localhost:11434/v1"
+# api_key: "not-needed"
+# models:
+#   coder: "codellama:34b"
+#   judge: "mistral:7b-instruct"
